@@ -17,7 +17,7 @@ screenshots/home-zh-TW.png screenshots/terminal-zh-TW.png'
 sources='Cargo.toml Cargo.lock .gitignore
 src/access.rs src/agent.rs src/config.rs src/launch.rs src/main.rs src/native.rs src/pty.rs src/tmux.rs src/upload.rs
 web/app.css web/app.js web/index.html web/terminal.js web/attachments.css web/attachments.js
-packaging/notices.py packaging/nomi-terminal.service'
+packaging/README.md packaging/notices.py packaging/nomi-terminal.service'
 
 for dir in src web packaging screenshots target "$out"; do
     [ ! -L "$dir" ] || fail "Refusing symlink: $dir"

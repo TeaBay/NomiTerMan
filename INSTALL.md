@@ -6,23 +6,33 @@
 
 ### Start here
 
-Nomi runs on **Linux**. Use an up-to-date Chrome, Edge, or Firefox browser on the host, a Windows PC, or an Android device. No browser extension is required. The browser needs JavaScript, `Intl.Segmenter`, and `AbortSignal.any`.
+Install Nomi on **the Linux machine that runs your programs**. Android and Windows are browser clients. There's no Nomi app to install on them.
 
-**Prepare the host once.** If you already built Nomi, skip the build. If you have a [binary kit](#binary-kit), unpack it instead. Otherwise, download the source and open the folder containing `Cargo.toml`. Install a C linker and use [rustup](https://rustup.rs/) to install stable Rust 1.101 or newer. Build as a regular user:
+If you already unpacked the kit or built Nomi, [choose how to connect](#choose-how-to-connect). Otherwise, start with the kit below or [build from source](#build-from-source).
+
+### Binary kit
+
+1. On the Linux host, run `uname -m`. This kit requires `x86_64`.
+2. Download the [v0.1.0 Linux kit](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz) and its [SHA-256 checksum](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz.sha256) from the [official release](https://github.com/TeaBay/NomiTerMan/releases/tag/v0.1.0). Save both files in a new folder on the host. Don't use GitHub's automatic **Source code** archives for these steps.
+3. Open a terminal in that folder. Run these commands as a regular user:
 
 ```sh
-cargo +stable build --release --locked
+sha256sum -c nomi-0.1.0-linux-x86_64.tar.gz.sha256 &&
+tar -xzf nomi-0.1.0-linux-x86_64.tar.gz &&
+cd nomi-0.1.0-linux-x86_64
 ```
 
-**Choose where to open the browser:**
+Look for `OK` next to the archive name. If verification or extraction fails, stop. The checksum detects file changes but doesn't establish who published the file.
 
-- [On this Linux computer](#local-access): start Nomi and open the link it prints. No Tailscale or proxy needed.
-- [On a phone or another computer](#tailscale-serve): set up Tailscale Serve first. Use this option for a VPS without a desktop.
-- [Behind your own HTTPS proxy](#custom-https-proxy): use this instead of Tailscale if you already manage private access.
+### Choose how to connect
 
-Use `./serve.sh` from the Nomi folder for all three options. It runs Nomi with your settings. It does **not** start Tailscale Serve. Run Nomi as a regular user, never with `sudo`.
+Run `./serve.sh` from the Nomi folder when instructed. It starts Nomi with your settings, not Tailscale. Never run Nomi with `sudo`.
 
-[Sessions](#manage-sessions) · [Tasks](#start-tasks-from-the-home-page) · [Uploads](#files-and-tasks) · [Settings](#settings) · [Packaging](#package-a-release)
+- [Same Linux computer](#local-access): open the link Nomi prints. No Tailscale or proxy needed.
+- [Phone, Windows PC, or a VPS without a desktop](#tailscale-serve): set up Tailscale Serve first, then bookmark the private address.
+- [Custom HTTPS proxy](#custom-https-proxy): use this instead of Tailscale if you manage your own private access.
+
+[Sessions](#manage-sessions) · [Tasks](#start-tasks-from-the-home-page) · [Uploads](#files-and-tasks) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrading)
 
 ### Local access
 
@@ -65,7 +75,7 @@ Advanced alternative to Tailscale. [Create `.env.local`](#settings) before you s
 
 - Forward `/` to `http://127.0.0.1:8453` on the same host. The proxy connection must come from UID 0; run Nomi TerMan as a regular user.
 - For `NOMI_ORIGIN=https://terminal.example.org:8453`, bind the proxy to its private address, not all interfaces. Reject unexpected incoming hosts, overwrite `X-Forwarded-Host` with `terminal.example.org:8453`, and set `Host` to that value or `127.0.0.1:8453`. Adjust ports as needed. Preserve `Origin`, `X-Nomi`, and `X-Nomi-Ext`. Remove `Forwarded`. Omit `X-Forwarded-Proto` or set it once to `https`. Do not log keys, input or output.
-- In `.env.local`, enter the exact HTTPS origin, lowercase host, no path, trailing slash or default `:443`. Restart `./serve.sh` and open the private site. If upgrading, refresh old browser tabs to load the new client.
+- In `.env.local`, enter the exact HTTPS origin, lowercase host, no path, trailing slash or default `:443`. Restart `./serve.sh` and open the private site.
 
 ### Manage sessions
 
@@ -77,7 +87,7 @@ Use a trusted browser. Extensions can read terminal output and keystrokes.
 
 Closing the tab or going back to the list leaves sessions running. To exit normally, quit the program or type `exit` at the shell prompt.
 
-To force a terminal to close, save your work first. Choose **⋮** on its row, then **End session**. Check the identifier and folder before choosing **Confirm end**. **Cancel** leaves the terminal running. Closing affects all devices viewing that terminal. For tmux, this removes the selected pane, including any linked views. Removing the last pane closes its window. Programs that run independently of the terminal may continue. If an older native worker does not support this action, quit the program from its terminal.
+To force a terminal to close, save your work first. Choose **⋮** on its row, then **End session**. Check the identifier and folder before choosing **Confirm end**. **Cancel** leaves the terminal running. Closing affects all devices viewing that terminal. For tmux, this removes the selected pane, including any linked views. Removing the last pane closes its window. Programs that run independently of the terminal may continue.
 
 Ctrl+C in the server window stops the web listener. Restart with the same Linux user, runtime directory and port. For local access, open the new link. For private HTTPS, keep the same address and manage access through the proxy. Rebooting Linux ends terminal processes. Only live sessions are listed, not saved chat transcripts.
 
@@ -123,46 +133,60 @@ Set one `KEY=value` per line. Do not use quotes, `~`, variable expansion, duplic
 
 **tmux is optional.** Only enable it if every permitted browser can be trusted with **all panes on your account's default tmux server**. The server must be reachable by the user running Nomi TerMan. This does not create a tmux session for new terminals or attach arbitrary SSH terminals. Closing the browser does not stop tmux. Existing panes retain their own size. If input is refused after a program changes, reconnect and check the screen before typing again; do not blindly resend commands.
 
-### Binary kit
+### Troubleshooting
 
-Use this route only if you already have a trusted Linux x86-64 archive and its `.sha256` file. Otherwise, [build from source](#start-here). Check that `uname -m` prints `x86_64`.
+- **The page is blank or the controls don't respond.** Try an up-to-date Chrome, Edge, or Firefox with JavaScript enabled. The browser needs `Intl.Segmenter` and `AbortSignal.any`.
+- **Access denied on this computer.** In local mode, open the full link printed at the last start, not the address left in the browser after it loads. The original link includes the key after `#`.
+- **Can't connect from another device.** Check that Tailscale is connected, then run `sudo tailscale serve status` on Linux. Compare the HTTPS address with `NOMI_ORIGIN` in `.env.local`, including the port. Check access rules for that device. Don't use the local `127.0.0.1` address on a phone.
+- **No task box.** [Set up a compatible agent](#start-tasks-from-the-home-page), then restart Nomi with `./serve.sh`.
 
-Put both files from a trusted source in a new writable folder `~/nomi-kit`. Run the following as your regular user, without `sudo`. Stop if the checksum does not say `OK`. A checksum detects changes but does not authenticate the publisher.
+### Upgrading
 
-```sh
-cd ~/nomi-kit
-sha256sum -c nomi-0.1.0-linux-x86_64.tar.gz.sha256
-tar -xzf nomi-0.1.0-linux-x86_64.tar.gz
-cd nomi-0.1.0-linux-x86_64
-```
+Save your work before upgrading. Unpack the new kit into a separate folder. If you use `.env.local`, copy it into the new folder with mode `600` and review it against the new template. Stop the old web listener before starting the new one. Use the same Linux user, runtime directory, and port to find live sessions. Refresh open tabs to load the new interface.
 
-From the extracted folder, choose [local access](#local-access) or [private HTTPS](#private-https).
+If **End session** doesn't work for a terminal started by an older worker, quit the program in that terminal or type `exit` at the shell prompt. Restarting Linux ends running sessions.
 
-### Package a release
+### Build from source
 
-The release script requires the stable toolchain to be **Rust 1.101.0**. Runtime license checks are pinned to that release. Install the `x86_64-unknown-linux-musl` target with `rustup target add --toolchain stable x86_64-unknown-linux-musl`, then run `cargo +stable fetch --locked`. Run `./packaging/release.sh` on Linux with Python 3.11+, GNU tar and gzip. It builds offline from cached dependencies and produces separate binary and source archives with SHA-256 checksums in `target/dist/`. Review both before distribution. It does not publish, push, or include Git history. Never distribute your working directory or `.env.local`.
-
-## 繁體中文
-
-### 開始使用
-
-Nomi 在 **Linux 主機**上執行。在主機、Windows 電腦或 Android 手機上使用最新版 Chrome、Edge 或 Firefox 即可，不需要安裝瀏覽器擴充功能。瀏覽器需啟用 JavaScript，並支援 `Intl.Segmenter` 和 `AbortSignal.any`。
-
-**先準備主機，這一步只要做一次。** 已建置 Nomi 可以跳過。有[安裝包](#使用安裝包)就直接解壓縮。若從原始碼安裝，請先下載原始碼，進入有 `Cargo.toml` 的目錄。安裝 C 連結器，並用 [rustup](https://rustup.rs/) 安裝 Rust 穩定版（1.101 或更新版本）。以一般帳號執行：
+Skip this step if you downloaded the Linux kit. Install a C linker. Install stable Rust 1.101 or newer with [rustup](https://rustup.rs/). In the source directory containing `Cargo.toml`, run:
 
 ```sh
 cargo +stable build --release --locked
 ```
 
-**你會在哪裡開啟瀏覽器？**
+Continue with [Choose how to connect](#choose-how-to-connect). To create distribution archives, see `packaging/README.md` in the source tree.
 
-- [這台 Linux 電腦](#本機使用)：啟動 Nomi，開啟畫面顯示的連結。不需要 Tailscale 或代理。
-- [手機或另一台電腦](#使用-tailscale-serve)：建議先設定 Tailscale Serve。使用沒有桌面的 VPS 也選這個方式。
-- [已有私人 HTTPS 代理](#自訂-https-代理)：自行管理存取權限，不需要再裝 Tailscale。
+## 繁體中文
 
-三種方式都在 Nomi 目錄執行 `./serve.sh`。這個腳本會讀取設定並啟動 Nomi，**不會**啟動 Tailscale Serve。請用一般帳號執行 Nomi，不要加 `sudo`。
+### 開始使用
 
-[工作階段](#管理工作階段) · [任務](#從首頁開始任務) · [上傳檔案](#檔案與任務) · [設定](#進階設定) · [打包](#打包發行版本)
+把 Nomi 安裝在**實際執行程式的 Linux 主機**。Android 手機和 Windows 電腦只用來開啟網頁，不需要安裝 Nomi 應用程式。
+
+已解壓縮或建置完成，請直接[選擇連線方式](#選擇連線方式)。第一次使用建議下載下方安裝包，也可以[從原始碼建置](#從原始碼建置)。
+
+### 使用安裝包
+
+1. 在 Linux 主機執行 `uname -m`。這個安裝包適用於 `x86_64`。
+2. 從[正式發行頁面](https://github.com/TeaBay/NomiTerMan/releases/tag/v0.1.0)下載 [v0.1.0 Linux 安裝包](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz)和 [SHA-256 校驗檔](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz.sha256)，存放在主機上的同一個新目錄。這裡用的是安裝包，不是 GitHub 自動產生的 **Source code** 壓縮檔。
+3. 在該目錄開啟終端機，以一般帳號執行：
+
+```sh
+sha256sum -c nomi-0.1.0-linux-x86_64.tar.gz.sha256 &&
+tar -xzf nomi-0.1.0-linux-x86_64.tar.gz &&
+cd nomi-0.1.0-linux-x86_64
+```
+
+確認檔名旁顯示 `OK` 或校驗成功。若校驗或解壓縮失敗，請停止。校驗碼能檢查檔案有沒有變動，不能證明發布者的身分。
+
+### 選擇連線方式
+
+依照下方指引，在 Nomi 目錄執行 `./serve.sh`。這個腳本會讀取設定並啟動 Nomi，不會啟動 Tailscale。請用一般帳號執行 Nomi，不要加 `sudo`。
+
+- [同一台 Linux 電腦](#本機使用)：開啟 Nomi 顯示的連結，不需要 Tailscale 或代理。
+- [手機、Windows 電腦或沒有桌面的 VPS](#使用-tailscale-serve)：先設定 Tailscale Serve，再把私人網址加入書籤。
+- [自訂 HTTPS 代理](#自訂-https-代理)：適合自行管理存取權限的使用者，不需要再裝 Tailscale。
+
+[工作階段](#管理工作階段) · [任務](#從首頁開始任務) · [上傳檔案](#檔案與任務) · [設定](#進階設定) · [疑難排解](#疑難排解) · [升級](#升級指引)
 
 ### 本機使用
 
@@ -205,7 +229,7 @@ NOMI_ORIGIN=https://my-pc.example.ts.net:8453
 
 - 在同一台主機上將 `/` 轉送到 `http://127.0.0.1:8453`。連入的代理程序必須是 UID 0，Nomi TerMan 本身請以一般帳號執行。
 - 以 `NOMI_ORIGIN=https://terminal.example.org:8453` 為例，代理只應監聽自己的私人位址，不要監聽所有網路介面。拒絕不符的主機名稱，將 `X-Forwarded-Host` 覆寫為 `terminal.example.org:8453`。`Host` 必須等於該值或 `127.0.0.1:8453`。請自行調整連接埠。保留 `Origin`、`X-Nomi` 及 `X-Nomi-Ext`，移除 `Forwarded`，省略 `X-Forwarded-Proto` 或只設一次 `https`。不要記錄密鑰或終端機輸出入。
-- 在 `.env.local` 填寫完整 HTTPS 來源。主機名稱使用小寫，不加路徑、結尾斜線或預設的 `:443`。用 `./serve.sh` 重新啟動，再開啟私人網站。升級後請重新整理原有分頁。
+- 在 `.env.local` 填寫完整 HTTPS 來源。主機名稱使用小寫，不加路徑、結尾斜線或預設的 `:443`。用 `./serve.sh` 重新啟動，再開啟私人網站。
 
 ### 管理工作階段
 
@@ -217,7 +241,7 @@ NOMI_ORIGIN=https://my-pc.example.ts.net:8453
 
 關閉分頁或返回清單不會結束工作。要正常退出，請使用程式的離開指令，或在 shell 提示符號後輸入 `exit`。
 
-要強制關閉單一終端機，請先儲存工作。按該列的「⋮」，選擇「結束工作階段」，核對編號與目錄後再按「確認結束」。按「取消」會保留工作階段。這個終端機會在所有裝置上關閉。若是 tmux，會移除選定的窗格，包含其他地方連結的同一個窗格。移除最後一個窗格時，該視窗也會關閉。獨立於終端機執行的程式可能繼續運作。若舊版原生工作階段不支援此操作，請回到終端機內退出程式。
+要強制關閉單一終端機，請先儲存工作。按該列的「⋮」，選擇「結束工作階段」，核對編號與目錄後再按「確認結束」。按「取消」會保留工作階段。這個終端機會在所有裝置上關閉。若是 tmux，會移除選定的窗格，包含其他地方連結的同一個窗格。移除最後一個窗格時，該視窗也會關閉。獨立於終端機執行的程式可能繼續運作。
 
 在啟動服務的視窗按 Ctrl+C 只會停止網頁服務。以相同帳號、執行階段目錄和連接埠重新啟動後，本機使用者請開啟新連結。私人 HTTPS 網址不變，存取權限仍由代理管理。重新啟動 Linux 會結束終端機程序。首頁只列出仍在執行的工作階段，不是過去的對話紀錄。
 
@@ -263,21 +287,25 @@ install -m 600 .env .env.local
 
 **tmux 不是必要條件。** 開啟後，獲准連線的人都能操作該 Linux 帳號預設 tmux 伺服器上的所有可用窗格。服務帳號必須能連到該伺服器。新工作階段仍使用原生終端機，不會建立 tmux 工作階段，也不會直接接手其他 SSH 終端機。關閉瀏覽器不會停止 tmux，原窗格保留原有尺寸。若切換前景程式後無法輸入，請重新連線並檢查畫面，避免重複送出指令。
 
-### 使用安裝包
+### 疑難排解
 
-已有可信任的 Linux x86-64 安裝包及其 `.sha256` 校驗檔才需要這一步。否則請[從原始碼建置](#開始使用)。在 Linux 主機執行 `uname -m`，確認結果為 `x86_64`。
+- **頁面空白或按鈕沒有反應**：請改用最新版 Chrome、Edge 或 Firefox，並啟用 JavaScript。瀏覽器需支援 `Intl.Segmenter` 和 `AbortSignal.any`。
+- **在本機看到「拒絕存取」**：請重新開啟最近一次啟動 Nomi 時顯示的完整連結，包含 `#` 和後面的密鑰。不要複製網頁載入後網址列留下的位址。
+- **其他裝置無法連線**：確認 Tailscale 已連線，在 Linux 執行 `sudo tailscale serve status`。核對顯示的 HTTPS 網址與 `.env.local` 內的 `NOMI_ORIGIN`，包括連接埠。檢查該裝置的存取權限。不要在手機輸入主機的 `127.0.0.1` 位址。
+- **首頁沒有任務輸入框**：請先[設定相容的助理](#從首頁開始任務)，再用 `./serve.sh` 重新啟動 Nomi。
 
-建立 `~/nomi-kit` 資料夾，放入來自可信任來源的安裝包及校驗檔。以一般帳號逐行執行，不要使用 `sudo`。若校驗結果不是 `OK` 或核對成功，請停止。校驗碼只能檢查內容是否相符，不能證明發布者身分。
+### 升級指引
+
+先儲存工作，再將新安裝包解壓縮到另一個目錄。若有私人設定檔 `.env.local`，請複製到新目錄，將權限設為 `600`，並對照新版範本檢查設定。停止舊版網頁服務，再啟動新版。使用相同的 Linux 帳號、執行階段目錄和連接埠，才能找到仍在執行的工作階段。重新整理已開啟的分頁以載入新版介面。
+
+如果舊版背景程序不支援「結束工作階段」，請在該終端機內退出程式，或在 shell 提示符號後輸入 `exit`。重新啟動 Linux 會結束執行中的工作階段。
+
+### 從原始碼建置
+
+已下載 Linux 安裝包的使用者可以跳過。安裝 C 連結器，並用 [rustup](https://rustup.rs/) 安裝 Rust 穩定版（1.101 或更新版本）。進入包含 `Cargo.toml` 的原始碼目錄，執行：
 
 ```sh
-cd ~/nomi-kit
-sha256sum -c nomi-0.1.0-linux-x86_64.tar.gz.sha256
-tar -xzf nomi-0.1.0-linux-x86_64.tar.gz
-cd nomi-0.1.0-linux-x86_64
+cargo +stable build --release --locked
 ```
 
-在解壓縮後的目錄選擇[本機使用](#本機使用)或[私人 HTTPS 連線](#私人-https-連線)。
-
-### 打包發行版本
-
-打包時，穩定版工具鏈必須是 **Rust 1.101.0**，因為授權校驗只對應此版本。先執行 `rustup target add --toolchain stable x86_64-unknown-linux-musl` 和 `cargo +stable fetch --locked`。在備有 Python 3.11 以上、GNU tar 和 gzip 的 Linux 執行 `./packaging/release.sh`。腳本會使用已快取的套件離線建置，在 `target/dist/` 產生執行檔與原始碼兩份獨立壓縮包及 SHA-256 校驗碼。請先檢查內容再發行。腳本不會對外發布、推送或包含 Git 歷史。不要分享工作目錄或 `.env.local`。
+接著[選擇連線方式](#選擇連線方式)。若要製作發行包，請參閱原始碼目錄中的 `packaging/README.md`。

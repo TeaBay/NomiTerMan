@@ -1,83 +1,99 @@
 # Nomi TerMan
 
-[English](#english) · [繁體中文](#繁體中文) · [Setup guide / 安裝指引](INSTALL.md)
+[English](#english) · [繁體中文](#繁體中文) · [v0.1.0](https://github.com/TeaBay/NomiTerMan/releases/tag/v0.1.0)
 
 ## English
 
-**Control multiple Linux terminals from one browser page.** Start a coding agent in one terminal and run tests in another. Close the tab, leave your desk, then open the same private site on your phone. Check the test results and answer the agent in the original session.
+**Control multiple Linux terminals from one browser page.** Start a coding agent in one terminal and run tests in another. Close the tab, leave your desk, then pick up the same sessions on your phone.
 
-Nomi runs on your Linux PC or VPS. Your Windows computer or Android phone only needs a browser and a way to reach the host privately. You don't need a Nomi account, tmux, or an AI subscription.
-
-[Try it on Linux](#open-your-first-terminal) · [Connect a phone or PC](INSTALL.md#tailscale-serve) · [Advanced settings](INSTALL.md#settings)
+[Download for Linux x86-64](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz) · [SHA-256](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz.sha256) · [Connect a phone or PC](#connect-another-device)
 
 <img src="screenshots/home-en.png" width="45%" alt="Start a task with a CSS attachment or resume one of two live sessions"> <img src="screenshots/terminal-en.png" width="45%" alt="Mobile terminal with a text file ready to upload and insert">
 
-*Left: session list with the optional task box enabled. Right: a live terminal with a file ready to upload.*
+*Session list with the optional task box enabled (left) and a live terminal ready to upload a file (right).*
 
-### Is Nomi a good fit?
+### Why use Nomi?
 
-- **Switch tasks without reconnecting.** Pick a session by program, folder, or title. Closing the browser leaves the programs running on Linux.
-- **Use the actual terminal.** Run the CLI tools you already have, including OMP, Claude Code, or Codex. Enter slash commands and respond to prompts without registering commands with a chat bot.
-- **Send a file from your device.** Take a photo, paste a screenshot, or drop a file. Nomi can insert the uploaded file's Linux path into your command. Review it before pressing Enter.
-
-**Know the limits:** Nomi lists terminals started in Nomi and, optionally, [existing tmux panes](INSTALL.md#settings). It can't take over an arbitrary SSH terminal or restore running programs after a Linux reboot. Everyone with access can run commands as your Linux user. Use it only with devices you trust.
+- Find a running session by its program, folder, or title. Closing the browser leaves it running on your Linux PC or VPS.
+- Use your shell or an installed CLI such as OMP, Claude Code, or Codex. Answer prompts and type slash commands directly, without registering them with a chat bot.
+- Take a photo on your phone or paste a screenshot on your computer. Nomi can insert the uploaded file's Linux path into your command.
 
 ### Open your first terminal
 
-On Linux, install a C linker. Install stable Rust 1.101 or newer via [rustup](https://rustup.rs/). From a fresh copy of the source folder, run as a regular user:
+On the Linux host, check that `uname -m` prints `x86_64`. Save the [kit](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz) and its [checksum](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz.sha256) in the same new folder. Run these commands there as a regular user. No compiler or Nomi account required.
 
 ```sh
-cargo +stable build --release --locked
-./serve.sh
+sha256sum -c nomi-0.1.0-linux-x86_64.tar.gz.sha256 &&
+tar -xzf nomi-0.1.0-linux-x86_64.tar.gz &&
+cd nomi-0.1.0-linux-x86_64
 ```
 
-Open the full link printed in that window **on the same computer**. Keep the secret after `#` private. Choose **Open terminal**, run `pwd`, close the tab, then reopen the original link and select the same session. The output should still be there.
+If verification or extraction fails, stop. Otherwise, choose where to connect:
 
-**Using a VPS or switching devices?** Skip the local link. Set up [Tailscale Serve](INSTALL.md#tailscale-serve) or [your own private HTTPS proxy](INSTALL.md#custom-https-proxy). Bookmark the private HTTPS address. Never expose the HTTP port directly.
+- **On this Linux computer**, run `./serve.sh` and keep the window open. Open the full printed link, including the secret after `#`. Choose **Open terminal** and run `pwd`. Close the tab and reopen the original link to resume.
+- **On another device**, set up private access below. Don't copy the local link to your phone.
 
-### Why don't I see the task box?
+### Connect another device
 
-**Open terminal** works without an agent. To get **Start task** as shown above, [configure a compatible agent](INSTALL.md#start-tasks-from-the-home-page). Nomi stores uploads on your Linux host. Programs you run may send data to their providers.
+For a VPS, Android phone, or Windows PC, we recommend [Tailscale Serve](INSTALL.md#tailscale-serve). After setup, connect to Tailscale and open the private HTTPS address in your browser. Bookmark it for next time. If you already run a [private HTTPS proxy](INSTALL.md#custom-https-proxy), you can use that instead.
 
-[Binary kit](INSTALL.md#binary-kit) · [Manage sessions](INSTALL.md#manage-sessions) · [File limits and retention](INSTALL.md#files-and-tasks) · [Package a release](INSTALL.md#package-a-release)
+### Optional features
+
+**Open terminal** works without an AI agent. To get the **Start task** box shown above, [configure a compatible agent](INSTALL.md#start-tasks-from-the-home-page). You can also [include existing tmux panes](INSTALL.md#settings). New terminals don't require tmux.
+
+### Security and limits
+
+- Anyone with access can run commands as your Linux user. Keep local links secret and never expose the HTTP port directly.
+- Uploads go to your host. Programs you run may send data to their providers.
+- Nomi lists its own live terminals and any tmux panes you enable. It can't take over arbitrary SSH terminals or recover running programs after a host reboot.
+
+[Installation guide](INSTALL.md#english) · [Files and tasks](INSTALL.md#files-and-tasks) · [Troubleshooting](INSTALL.md#troubleshooting) · [Build from source](INSTALL.md#build-from-source) · [MIT license](LICENSE)
 
 ## 繁體中文
 
-**用同一個網頁操作多個 Linux 終端機。** 在電腦上開兩個終端機，一個讓 AI 助理改程式，另一個跑測試。關掉分頁出門後，用手機開啟同一個私人網站，就能先看測試結果，再回到原本的工作階段回答助理的問題。
+**用同一個網頁操作多個 Linux 終端機。** 在電腦上開兩個終端機，一個讓 AI 助理改程式，另一個跑測試。關掉分頁出門後，用手機就能查看測試結果，再回到原本的工作階段回答助理的問題。
 
-Nomi 在你的 Linux 電腦或 VPS 上執行。Windows 電腦或 Android 手機只要有瀏覽器，並能透過私人連線存取主機即可。不需要註冊 Nomi 帳號、安裝 tmux 或訂閱 AI 服務。
-
-[在 Linux 試用](#開啟第一個終端機) · [用手機或其他電腦連線](INSTALL.md#使用-tailscale-serve) · [進階設定](INSTALL.md#進階設定)
+[下載 Linux x86-64 安裝包](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz) · [SHA-256 校驗檔](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz.sha256) · [手機或電腦連線](#用其他裝置連線)
 
 <img src="screenshots/home-zh-TW.png" width="45%" alt="在首頁附加 CSS 檔案並輸入任務，也可以接手下方的工作階段"> <img src="screenshots/terminal-zh-TW.png" width="45%" alt="手機終端機已選取文字檔，等待上傳並插入路徑">
 
-*左圖：工作階段清單，已開啟預設隱藏的任務輸入框。右圖：正在使用的終端機，已選好要上傳的檔案。*
+*左圖是已啟用任務輸入框的工作階段清單。右圖是正在使用的終端機，已選好要上傳的檔案。*
 
-### Nomi 適合我嗎？
+### 為什麼用 Nomi？
 
-- **切換工作不用重新連線。** 依照程式、目錄或標題找到工作階段，點一下就能接手。關掉分頁，程式仍在 Linux 主機上執行。
-- **直接操作終端機。** 沿用已安裝的 OMP、Claude Code、Codex 等命令列工具。可以直接輸入斜線指令、回覆提示，不必向聊天機器人註冊指令。
-- **從手邊的裝置傳檔。** 用手機拍照、在電腦貼上截圖或拖放檔案。Nomi 可以把上傳後的 Linux 路徑插入指令，確認後再按 Enter 執行。
-
-**使用前先確認限制：** 清單只顯示從 Nomi 啟動的終端機，也可選擇加入[現有的 tmux 窗格](INSTALL.md#進階設定)。Nomi 無法接管任意 SSH 終端機，主機重新開機後也無法還原執行中的程式。獲准連線的人可以你的 Linux 帳號執行指令，只應開放給可信任的裝置。
+- 依照程式、目錄或標題找到工作階段。關掉瀏覽器後，程式仍在你的 Linux 電腦或 VPS 上執行。
+- 直接操作一般 shell 或已安裝的 OMP、Claude Code、Codex 等工具。可以回覆提示、輸入斜線指令，不必向聊天機器人註冊指令。
+- 用手機拍照，或在電腦貼上截圖。Nomi 可以把上傳後的 Linux 檔案路徑插入指令。
 
 ### 開啟第一個終端機
 
-在 Linux 上準備好原始碼、C 連結器，並用 [rustup](https://rustup.rs/) 安裝 Rust 穩定版（1.101 或更新版本）。進入剛下載的原始碼目錄，以一般帳號執行：
+在 Linux 主機執行 `uname -m`，確認顯示 `x86_64`。把[安裝包](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz)和 [SHA-256 校驗檔](https://github.com/TeaBay/NomiTerMan/releases/download/v0.1.0/nomi-0.1.0-linux-x86_64.tar.gz.sha256)放在同一個新目錄。進入該目錄，以一般帳號執行以下指令。不用自行編譯或註冊 Nomi 帳號。
 
 ```sh
-cargo +stable build --release --locked
-./serve.sh
+sha256sum -c nomi-0.1.0-linux-x86_64.tar.gz.sha256 &&
+tar -xzf nomi-0.1.0-linux-x86_64.tar.gz &&
+cd nomi-0.1.0-linux-x86_64
 ```
 
-在**同一台電腦**開啟視窗顯示的完整連結，請勿分享 `#` 後面的密鑰。按「開啟終端機」並執行 `pwd`。關掉分頁，再次開啟原本的完整連結，點選同一個工作階段，就能看到剛才的輸出。
+如果校驗或解壓縮失敗，請停止。成功後，依照使用裝置選擇下一步：
 
-**使用 VPS 或其他裝置？** 不必開啟本機連結。請設定 [Tailscale Serve](INSTALL.md#使用-tailscale-serve) 或[自訂私人 HTTPS 代理](INSTALL.md#自訂-https-代理)，再把私人 HTTPS 網址加入書籤。不要直接對外開放 HTTP 連接埠。
+- **同一台 Linux 電腦**：執行 `./serve.sh` 並保留視窗。開啟畫面顯示的完整連結，包含 `#` 和後面的密鑰。按「開啟終端機」並執行 `pwd`。關掉分頁再開啟原本的完整連結，就能接手同一個工作階段。
+- **其他裝置**：先依照下方指引設定私人連線，不要把本機連結傳到手機。
 
-### 為什麼我的首頁沒有任務輸入框？
+### 用其他裝置連線
 
-「開啟終端機」不需要 AI 助理。要使用截圖中的「開始任務」，請先[設定相容的助理](INSTALL.md#從首頁開始任務)。上傳的檔案存放在你的 Linux 主機，執行的程式仍可能把資料傳給各自的服務供應商。
+如果主機是 VPS，或你想用 Android 手機、Windows 電腦操作，建議使用 [Tailscale Serve](INSTALL.md#使用-tailscale-serve)。設定完成後，連上 Tailscale，用瀏覽器開啟私人 HTTPS 網址，再加入書籤。已有[私人 HTTPS 代理](INSTALL.md#自訂-https-代理)也可以直接使用，不需要額外安裝 Tailscale。
 
-[安裝包](INSTALL.md#使用安裝包) · [管理工作階段](INSTALL.md#管理工作階段) · [檔案限制與保留期限](INSTALL.md#檔案與任務) · [打包發行版本](INSTALL.md#打包發行版本)
+### 選用功能
 
-[MIT license](LICENSE) · [Third-party notices / 第三方授權聲明](THIRD-PARTY-NOTICES.txt)
+「開啟終端機」不需要 AI 助理。想使用截圖中的「開始任務」，請先[設定相容的助理](INSTALL.md#從首頁開始任務)。你也可以[顯示現有的 tmux 窗格](INSTALL.md#進階設定)。開啟新終端機不需要 tmux。
+
+### 安全與限制
+
+- 獲准連線的人可以你的 Linux 帳號執行指令。不要分享本機連結，也不要直接對外開放 HTTP 連接埠。
+- 上傳的檔案存放在你的主機，執行的程式仍可能把資料傳給各自的服務供應商。
+- 清單只顯示從 Nomi 啟動的終端機，以及你選擇顯示的 tmux 窗格。Nomi 無法接管任意 SSH 終端機，也無法在主機重新開機後還原執行中的程式。
+
+[安裝指引](INSTALL.md#繁體中文) · [檔案與任務](INSTALL.md#檔案與任務) · [疑難排解](INSTALL.md#疑難排解) · [從原始碼建置](INSTALL.md#從原始碼建置) · [MIT 授權](LICENSE)
+
+[Third-party notices / 第三方授權聲明](THIRD-PARTY-NOTICES.txt)
