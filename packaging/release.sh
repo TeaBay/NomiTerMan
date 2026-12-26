@@ -46,7 +46,7 @@ install -m 755 serve.sh "$stage/"
 install -m 755 packaging/release.sh "$stage/packaging/"
 
 # Even a commented-out setting can identify a private installation.
-template=c5b10e536d5a5920337d4efd49b3d60ef2296e52b248d756494c178be1fa566e
+template=f7ec10c74d7f027948f0c050168e1026252634acd9f0f8f4ac23b8b714faa308
 awk '!/^[[:space:]]*(#|$)/ { exit 1 }' "$stage/.env" &&
     printf '%s  %s\n' "$template" "$stage/.env" | sha256sum --check --status ||
     fail 'Release requires the reviewed, comment-only .env template.'
