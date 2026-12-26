@@ -1,0 +1,6 @@
+/target/
+/run/
+/.audit/
+.env
+.env.*
+!/.env

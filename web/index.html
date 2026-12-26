@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-TW" data-access="{{access}}" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src blob:; base-uri 'none'; form-action 'none'">
+  <title>Nomi · 工作階段</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/attachments.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="home">
+    <header>
+      <div class="brand"><b>Nomi</b><small id="engine">終端機</small></div>
+      <select id="language" aria-label="語言" data-en-label="Language" autocomplete="off">
+        <option value="zh-TW" lang="zh-TW">繁體中文</option>
+        <option value="en" lang="en">English</option>
+      </select>
+      <button id="refresh" aria-label="重新整理" data-en-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg><span data-en="Refresh">重新整理</span></button>
+    </header>
+    <fieldset id="capture" aria-label="新工作階段" data-en-label="New session">
+      <div id="taskBox" hidden>
+        <div id="taskTray" hidden></div>
+        <textarea id="task" rows="2" aria-label="輸入新任務" data-en-label="Describe a new task" autocomplete="off" spellcheck="false" enterkeyhint="send"></textarea>
+        <div class="row">
+          <button id="taskAttach" class="attach" aria-label="加入附件" data-en-label="Add attachments">+</button>
+          <button id="startTask" class="primary" data-en="Start task" disabled>開始任務</button>
+        </div>
+      </div>
+      <div class="row">
+        <input id="folder" aria-label="起始目錄（選填）" data-en-label="Folder (optional)" aria-describedby="folderHint" placeholder="起始目錄（選填）" list="folders" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <datalist id="folders"></datalist>
+        <button id="start" class="primary" data-en="Open terminal">開啟終端機</button>
+      </div>
+      <p id="folderHint" data-en="Leave blank to use the current workspace, or enter an absolute path, ~/ or a relative path.">留空時使用目前工作區。也可填寫完整路徑、~/ 或相對路徑。</p>
+    </fieldset>
+    <p id="notice" role="status"></p>
+    <h1><span data-en="Sessions">工作階段</span><span id="count"></span></h1>
+    <p id="listStatus" role="status" data-en="Loading sessions…">正在取得工作階段…</p>
+    <div id="sessions"></div>
+    <footer><span data-en="Workspace">工作區</span> <bdi id="root"></bdi></footer>
+    <noscript>請開啟 JavaScript 以使用終端機。 <span lang="en">Enable JavaScript to use the terminal.</span></noscript>
+  </main>
+  <dialog id="sessionActions" aria-labelledby="actionTitle" aria-describedby="endTarget endWarning">
+    <h2 id="actionTitle"></h2>
+    <p id="endTarget"></p>
+    <p id="endWarning" hidden></p>
+    <button id="requestEnd" data-en="End session">結束工作階段</button>
+    <div class="row">
+      <button id="cancelEnd" data-en="Cancel" autofocus>取消</button>
+      <button id="confirmEnd" data-en="Confirm end" hidden>確認結束</button>
+    </div>
+  </dialog>
+  <dialog id="conflict" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p id="cwd"></p>
+    <p id="resumeHint" data-en="Resume an existing terminal or open another in the same folder.">可接手現有終端機，或另開一個共用同一目錄。</p>
+    <div id="resume"></div>
+    <button id="shared" data-en="Open another session in this folder">共用目錄，另開工作階段</button>
+    <button id="cancel" data-en="Cancel">取消</button>
+  </dialog>
+  <main id="console" aria-label="終端機" data-en-label="Terminal" hidden>
+    <div class="bar">
+      <button id="back" aria-label="回到工作階段" data-en-label="Back to sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></button>
+      <strong id="program"></strong><span id="path" dir="ltr"></span>
+      <button id="editSummary" aria-label="編輯工作摘要" data-en-label="Edit task summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button>
+      <button id="copy" aria-label="複製選取的文字或目前畫面" data-en-label="Copy selection or current screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg></button>
+      <button id="fullscreen" aria-label="全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </div>
+    <div class="row" id="state"><span id="status" role="status"></span><button id="retry" data-en="Reconnect" hidden>重新連線</button></div>
+    <div class="viewport">
+      <div id="scrollback" role="region" tabindex="0" aria-label="終端機內容與歷史紀錄" data-en-label="Terminal output and history">
+        <button id="older" data-en="Load earlier history" hidden>載入更早的紀錄</button>
+        <div id="paper" dir="ltr"><pre id="history"></pre><div id="screen"><pre id="live"></pre><span id="cursor" hidden></span></div></div>
+      </div>
+      <button id="latest" data-en="Jump to latest ↓" hidden>回到最新 ↓</button>
+      <span id="feedback" role="status"></span>
+    </div>
+    <div id="pendingFiles" hidden>
+      <div id="terminalTray" hidden></div>
+      <button id="insertFiles" data-en="Upload &amp; insert paths">上傳並插入路徑</button>
+    </div>
+    <div id="dock">
+      <button id="terminalAttach" class="attach" aria-label="加入附件" data-en-label="Add attachments">+</button>
+      <div id="entry">
+        <div id="echo" aria-hidden="true"></div>
+        <textarea id="line" rows="1" aria-label="直接輸入至終端機" data-en-label="Type directly into the terminal" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter" readonly></textarea>
+      </div>
+      <button id="keyboard" aria-label="鍵盤" data-en-label="Keyboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></svg></button>
+      <div id="keys" role="group" aria-label="終端機按鍵" data-en-label="Terminal keys">
+        <button data-key="Escape" aria-label="Esc 鍵" data-en-label="Esc (Escape)">Esc</button>
+        <button data-key="Tab" aria-label="Tab 鍵" data-en-label="Tab">Tab</button>
+        <button data-key="Control" aria-pressed="false" aria-label="下一個按鍵搭配 Ctrl" data-en-label="Use Ctrl with the next key">Ctrl</button>
+        <button data-key="c" id="interrupt" aria-label="送出 Ctrl+C" data-en-label="Send Ctrl+C" hidden>Ctrl+C</button>
+        <button data-key="/" aria-label="斜線" data-en-label="Slash">/</button>
+        <button data-key="ArrowLeft" aria-label="向左" data-en-label="Left arrow">←</button>
+        <button data-key="ArrowUp" aria-label="向上" data-en-label="Up arrow">↑</button>
+        <button data-key="ArrowDown" aria-label="向下" data-en-label="Down arrow">↓</button>
+        <button data-key="ArrowRight" aria-label="向右" data-en-label="Right arrow">→</button>
+        <button data-key="Backspace" aria-label="退格" data-en-label="Backspace">⌫</button>
+        <button data-key="Home" aria-label="Home 鍵" data-en-label="Home">Home</button>
+        <button data-key="End" aria-label="End 鍵" data-en-label="End">End</button>
+        <button data-key="Enter" data-shift aria-label="送出 Shift+Enter" data-en-label="Send Shift+Enter">Shift+Enter</button>
+        <button data-key="Tab" data-shift aria-label="送出 Shift+Tab" data-en-label="Send Shift+Tab">Shift+Tab</button>
+        <button data-key="PageUp" aria-label="PgUp 上一頁" data-en-label="PgUp (Page up)">PgUp</button>
+        <button data-key="PageDown" aria-label="PgDn 下一頁" data-en-label="PgDn (Page down)">PgDn</button>
+        <button data-key="Delete" aria-label="Del 刪除" data-en-label="Del (Delete)">Del</button>
+      </div>
+      <button id="send" aria-label="送出 Enter" data-en-label="Send Enter">↵</button>
+    </div>
+  </main>
+  <span id="cell" aria-hidden="true">0</span>
+</body>
+</html>

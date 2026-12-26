@@ -1,0 +1,21 @@
+[Unit]
+Description=Nomi TerMan (private HTTPS proxy)
+
+[Service]
+Type=exec
+WorkingDirectory=%h/.local/lib/nomi-terminal
+# Direct mode needs an interactive launch so the user can see the secret link.
+ExecCondition=/usr/bin/grep -qE "^[[:space:]]*NOMI_ORIGIN[[:space:]]*=[[:space:]]*https://" .env.local
+ExecStart=%h/.local/lib/nomi-terminal/nomi --config .env.local
+Restart=always
+RestartSec=3
+# The listener owns no sessions. Detached PTY workers outlive its restart.
+KillMode=process
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StandardOutput=null
+
+[Install]
+WantedBy=default.target
